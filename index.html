@@ -16,9 +16,14 @@
         <input id="bytes-input" placeholder="Enter a bytes..." autocomplete="off" style="width: 80%;"/>
         <button type="submit">Analyze</button>
       </form>
+      <form id="radio-buttons">
+        <label><input type="radio" name="analyze_mode" value="dlstatus" id="dlstatus_checked" checked>DLStatus</label>
+        <label><input type="radio" name="analyze_mode" value="escinfo" id="escinfo_checked">ESCInfo</label>
+      </form>
       <h2>解析結果(Ctrl+Aでexcelにコピペ可能)</h2>
       <button type="button" id="clear-result">Clear</button>
       <iframe id="analyze-result-iframe" src="analyze_result_table.html" width="100%" height="500px"></iframe>
+      <iframe id="analyze-esc-info-result-iframe" src="analyze_esc_info_result_table.html" width="100%" height="500px"></iframe>
     </main>
   </body>
 </html>

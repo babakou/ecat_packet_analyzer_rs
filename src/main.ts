@@ -1,7 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 
 let bytesInputEl : HTMLInputElement | null;
-let analyzeResultTableEl : HTMLTableElement | null | undefined;
+let dlstatusAnalyzeResultTableEl : HTMLTableElement | null | undefined;
+let escinfoAnalyzeResultTableEl : HTMLTableElement | null | undefined;
 
 export type DLInfo = {
   addr: number,
@@ -13,15 +14,15 @@ export type DLInfo = {
   port3_str: string,
 };
 
-async function greet2() {
-  if (analyzeResultTableEl) {
+async function analyze_dlstatus() {
+  if (dlstatusAnalyzeResultTableEl) {
     // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
     const dlinfos: DLInfo[] = await invoke("greet2", {
       name: bytesInputEl?.value,
     });
 
     dlinfos.forEach(dlinfo => {
-      const newTrElement = analyzeResultTableEl?.insertRow();
+      const newTrElement = dlstatusAnalyzeResultTableEl?.insertRow();
       const addrTdElement = newTrElement?.insertCell();
       if (addrTdElement) {
         addrTdElement.textContent = dlinfo.addr.toString(10);
@@ -67,24 +68,104 @@ function setPortStateCellElement(cellElement: HTMLTableCellElement | undefined, 
   }
 }
 
+export type ESCInfo = {
+  addr: number,
+  cmd: string,
+  esc_type: number,
+  esc_rev: number,
+  esc_build: number,
+  station_addr: number,
+  station_alias: number,
+}
+
+async function analyze_escinfo() {
+  if(escinfoAnalyzeResultTableEl) {
+    const escinfos: ESCInfo[] = await invoke("parse_escinfo", {
+      name: bytesInputEl?.value,
+    });
+
+    escinfos.forEach(escinfo => {
+      const newTrElement = escinfoAnalyzeResultTableEl?.insertRow();
+      const addrTdElement = newTrElement?.insertCell();
+      if (addrTdElement) {
+        addrTdElement.textContent = escinfo.addr.toString(10);
+      }
+
+      const cmdTdElement = newTrElement?.insertCell();
+      if (cmdTdElement) {
+        cmdTdElement.textContent = escinfo.cmd;
+      }
+
+      const esctypeTdElement = newTrElement?.insertCell();
+      if (esctypeTdElement) {
+        esctypeTdElement.textContent = escinfo.esc_type.toString(16);
+      }
+
+      const
+
+      let port0TdElement = newTrElement?.insertCell();
+      setPortStateCellElement(port0TdElement, dlinfo.port0_str);
+      
+      let port1TdElement = newTrElement?.insertCell();
+      setPortStateCellElement(port1TdElement, dlinfo.port1_str);
+
+      let port2TdElement = newTrElement?.insertCell();
+      setPortStateCellElement(port2TdElement, dlinfo.port2_str);
+
+      let port3TdElement = newTrElement?.insertCell();
+      setPortStateCellElement(port3TdElement, dlinfo.port3_str);
+    })
+  }
+}
+
 window.addEventListener("DOMContentLoaded", () => {
-  let analyzeResultIFrameEl: HTMLIFrameElement | null = document.querySelector("#analyze-result-iframe");
-  analyzeResultTableEl = analyzeResultIFrameEl?.contentDocument?.body.querySelector("#analyze-result-table");
+  let dlstatusAnalyzeResultIFrameEl: HTMLIFrameElement | null = document.querySelector("#analyze-result-iframe");
+  dlstatusAnalyzeResultTableEl = dlstatusAnalyzeResultIFrameEl?.contentDocument?.body.querySelector("#analyze-result-table");
+
+  let escinfoAnalyzeResultIFrameEl: HTMLIFrameElement | null = document.querySelector("analyze-esc-info-result-iframe");
+  escinfoAnalyzeResultTableEl = escinfoAnalyzeResultIFrameEl?.contentDocument?.body.querySelector("analyze-esc-info-result-table");
+
   bytesInputEl = document.querySelector("#bytes-input");
+
+  let analyze_mode: string;
+
+  let analyzeModeRadioButtonForm: HTMLElement | null = document.getElementById("radio-buttons");
+  if(analyzeModeRadioButtonForm) {
+    analyzeModeRadioButtonForm.addEventListener("change", (e) => {
+      const radioButton = e.target as HTMLInputElement;
+      if(radioButton && radioButton.type === 'radio') {
+        analyze_mode = radioButton.value;
+      }
+    })
+  }
 
   document.querySelector("#greet-form2")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    greet2();
+    if (analyze_mode === "dlstatus") {
+      analyze_dlstatus();
+    } else {
+      analyze_escinfo();
+    }
   });
 
   document.querySelector("#clear-result")?.addEventListener("click", (e) => {
     //e.preventDefault();
-    if (analyzeResultTableEl) {
-      let rows = analyzeResultTableEl.rows.length;
+    if (dlstatusAnalyzeResultTableEl) {
+      let rows = dlstatusAnalyzeResultTableEl.rows.length;
       if (rows > 1) {
         for (let i = 1; i < rows; i++) {
           e.preventDefault();
-          analyzeResultTableEl.deleteRow(1);
+          dlstatusAnalyzeResultTableEl.deleteRow(1);
+        }
+      }
+    }
+
+    if (escinfoAnalyzeResultTableEl) {
+      let rows = escinfoAnalyzeResultTableEl.rows.length;
+      if (rows > 1) {
+        for (let i = 1; i < rows; i++) {
+          e.preventDefault();
+          escinfoAnalyzeResultTableEl.deleteRow(1);
         }
       }
     }
