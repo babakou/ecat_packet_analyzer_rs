@@ -38,7 +38,6 @@ fn split_str_to_byte_array(bytes: &str) -> Result<Vec<u8>, String> {
     let mut splitted = Vec::<u8>::new();
     let mut i = 0;
     let len = bytes.len();
-    println!("len = {}", len);
 
     while i < len {
         let end = usize::min(i + 2, len);

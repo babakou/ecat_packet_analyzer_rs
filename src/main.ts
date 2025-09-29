@@ -101,52 +101,44 @@ async function analyze_escinfo() {
         esctypeTdElement.textContent = escinfo.esc_type.toString(16);
       }
 
-      const
+      const escrevTdElement = newTrElement?.insertCell();
+      if (escrevTdElement) {
+        escrevTdElement.textContent = escinfo.esc_rev.toString(16);
+      }
 
-      let port0TdElement = newTrElement?.insertCell();
-      setPortStateCellElement(port0TdElement, dlinfo.port0_str);
-      
-      let port1TdElement = newTrElement?.insertCell();
-      setPortStateCellElement(port1TdElement, dlinfo.port1_str);
+      const escbuildTdElement = newTrElement?.insertCell();
+      if (escbuildTdElement) {
+        escbuildTdElement.textContent = escinfo.esc_build.toString(16);
+      }
 
-      let port2TdElement = newTrElement?.insertCell();
-      setPortStateCellElement(port2TdElement, dlinfo.port2_str);
+      const stationaddrTdElement = newTrElement?.insertCell();
+      if (stationaddrTdElement) {
+        stationaddrTdElement.textContent = escinfo.station_addr.toString(10);
+      }
 
-      let port3TdElement = newTrElement?.insertCell();
-      setPortStateCellElement(port3TdElement, dlinfo.port3_str);
+      const stationaliasTdElement = newTrElement?.insertCell();
+      if (stationaliasTdElement) {
+        stationaliasTdElement.textContent = escinfo.station_alias.toString(10);
+      }
     })
   }
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  let dlstatusAnalyzeResultIFrameEl: HTMLIFrameElement | null = document.querySelector("#analyze-result-iframe");
-  dlstatusAnalyzeResultTableEl = dlstatusAnalyzeResultIFrameEl?.contentDocument?.body.querySelector("#analyze-result-table");
-
-  let escinfoAnalyzeResultIFrameEl: HTMLIFrameElement | null = document.querySelector("analyze-esc-info-result-iframe");
-  escinfoAnalyzeResultTableEl = escinfoAnalyzeResultIFrameEl?.contentDocument?.body.querySelector("analyze-esc-info-result-table");
+  dlstatusAnalyzeResultTableEl = getTableElementInIFrame("#analyze-result-iframe", "#analyze-result-table");
+  escinfoAnalyzeResultTableEl = getTableElementInIFrame("#analyze-esc-info-result-iframe", "#analyze-esc-info-result-table");
 
   bytesInputEl = document.querySelector("#bytes-input");
 
-  let analyze_mode: string;
-
-  let analyzeModeRadioButtonForm: HTMLElement | null = document.getElementById("radio-buttons");
-  if(analyzeModeRadioButtonForm) {
-    analyzeModeRadioButtonForm.addEventListener("change", (e) => {
-      const radioButton = e.target as HTMLInputElement;
-      if(radioButton && radioButton.type === 'radio') {
-        analyze_mode = radioButton.value;
-      }
-    })
-  }
-
-  document.querySelector("#greet-form2")?.addEventListener("submit", (e) => {
+  document.querySelector("#analyze-dlstatus-button")?.addEventListener("click", (e) => {
     e.preventDefault();
-    if (analyze_mode === "dlstatus") {
-      analyze_dlstatus();
-    } else {
-      analyze_escinfo();
-    }
-  });
+    analyze_dlstatus();
+  })
+
+  document.querySelector("#analyze-escinfo-button")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    analyze_escinfo();
+  })
 
   document.querySelector("#clear-result")?.addEventListener("click", (e) => {
     //e.preventDefault();
@@ -171,3 +163,23 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   })
 });
+
+function getTableElementInIFrame(iframeSelector: string, tableSelector: string) : HTMLTableElement | null | undefined {
+  let tableInIFrameEl: HTMLTableElement | null | undefined = undefined;
+
+  let iframeEl : HTMLIFrameElement | null = document.querySelector(iframeSelector);
+  if (iframeEl) {
+    let contentDocument = iframeEl.contentDocument || iframeEl.contentWindow?.document;
+    if (contentDocument) {
+      tableInIFrameEl = contentDocument.querySelector(tableSelector) as HTMLTableElement | null | undefined;
+    } else {
+      console.log("failed to get content document of: ${iframeSelector}");
+      tableInIFrameEl = null;
+    }
+  } else {
+    console.log("failed to get iframe element: ${iframeSelector}");
+    tableInIFrameEl = null;
+  }
+
+  return tableInIFrameEl
+}
