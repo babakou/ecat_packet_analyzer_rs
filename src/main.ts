@@ -132,35 +132,20 @@ window.addEventListener("DOMContentLoaded", () => {
 
   document.querySelector("#analyze-dlstatus-button")?.addEventListener("click", (e) => {
     e.preventDefault();
+    clearTableEl(dlstatusAnalyzeResultTableEl);
     analyze_dlstatus();
   })
 
   document.querySelector("#analyze-escinfo-button")?.addEventListener("click", (e) => {
     e.preventDefault();
+    clearTableEl(escinfoAnalyzeResultTableEl);
     analyze_escinfo();
   })
 
   document.querySelector("#clear-result")?.addEventListener("click", (e) => {
     //e.preventDefault();
-    if (dlstatusAnalyzeResultTableEl) {
-      let rows = dlstatusAnalyzeResultTableEl.rows.length;
-      if (rows > 1) {
-        for (let i = 1; i < rows; i++) {
-          e.preventDefault();
-          dlstatusAnalyzeResultTableEl.deleteRow(1);
-        }
-      }
-    }
-
-    if (escinfoAnalyzeResultTableEl) {
-      let rows = escinfoAnalyzeResultTableEl.rows.length;
-      if (rows > 1) {
-        for (let i = 1; i < rows; i++) {
-          e.preventDefault();
-          escinfoAnalyzeResultTableEl.deleteRow(1);
-        }
-      }
-    }
+    clearTableEl(dlstatusAnalyzeResultTableEl);
+    clearTableEl(escinfoAnalyzeResultTableEl);
   })
 });
 
@@ -182,4 +167,15 @@ function getTableElementInIFrame(iframeSelector: string, tableSelector: string) 
   }
 
   return tableInIFrameEl
+}
+
+function clearTableEl(tableEl: HTMLTableElement | null | undefined) : void {
+  if (tableEl) {
+    let rows = tableEl.rows.length;
+    if (rows > 1) {
+      for (let i = 1; i < rows; i++) {
+        tableEl.deleteRow(1);
+      }
+    }
+  }
 }
